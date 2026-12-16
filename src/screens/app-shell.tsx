@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useMediaQuery } from "@/lib/use-media-query"
-import { toast } from "sonner"
+import { planned } from "@/lib/planned"
 import { AppHeader, SubFooter, WorkupFooter } from "@/components/mosaic/app-header"
 import { BottomDock, DOCK_HEIGHT, DOCK_STRIP_HEIGHT, DockedColumn, DockStrip } from "@/components/mosaic/reference/presenters"
 import { RegionRail, type RailRegion } from "@/components/mosaic/region-rail"
@@ -28,7 +28,11 @@ export function Prototype({ fromCase = false }: { fromCase?: boolean }) {
   // Changing the policy, the scenario or the opening section starts a fresh
   // Workup, as does "Start again" in Test mode.
   return (
-    <WorkupProvider key={`${config.incompletion}:${config.seed}:${config.start}:${resetKey}`}>
+    <WorkupProvider
+      key={`${config.incompletion}:${config.seed}:${config.start}:${resetKey}`}
+      persistKey={fromCase ? open?.caseId : undefined}
+      version={`${config.incompletion}:${config.seed}:${resetKey}`}
+    >
       <RailProvider regionsIn={regionsIn}>
         <AppShell
           caseLabel={fromCase ? open?.label : undefined}
@@ -159,7 +163,7 @@ function AppShell({ caseLabel, saveStatus, caseHref }: { caseLabel?: string; sav
           onModeChange={railState.setMode}
           onSaveDefault={railState.saveDefault}
           onResetOrder={railState.resetOrder}
-          onUnavailable={(title) => toast(`${title} is display-only in this prototype.`)}
+          onUnavailable={(title) => planned(title)}
           collapsed={railCollapsed}
           overlay={narrow}
           onCollapse={setRailCollapsed}

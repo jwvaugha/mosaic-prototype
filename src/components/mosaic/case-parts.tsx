@@ -1,5 +1,5 @@
 import { CloudCheck, FileText, TriangleAlert } from "lucide-react"
-import { toast } from "sonner"
+import { planned } from "@/lib/planned"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -58,7 +58,7 @@ export function openWorkup(c: DemoCase) {
 
 // Where a results page was opened from, so it can lead back there and say
 // which case and version it shows.
-export type From = "dashboard" | "archived" | "case"
+export type From = "dashboard" | "archived" | "case" | "workup"
 
 export function resultsHref(c: DemoCase, v: Version, from: From) {
   return `#/results?${new URLSearchParams({ case: c.id, v: String(v.n), from })}`
@@ -68,8 +68,9 @@ export function viewResults(c: DemoCase, v: Version, from: From) {
   window.location.hash = resultsHref(c, v, from)
 }
 
-export function displayOnly(what: string) {
-  toast(`${what} is display-only in this prototype.`)
+// A control for something planned but not built yet.
+export function displayOnly(what: string, detail?: string) {
+  planned(what, detail)
 }
 
 // The main action for a case's latest version.

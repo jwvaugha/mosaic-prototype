@@ -1,4 +1,5 @@
 import { ArrowLeft, Building2, Check, ExternalLink, Mail, Server, ShieldCheck } from "lucide-react"
+import { planned } from "@/lib/planned"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { AppHeader, SubFooter } from "@/components/mosaic/app-header"
@@ -24,7 +25,7 @@ import { cn } from "@/lib/utils"
 
 const go = (route: string) => (window.location.hash = `#/${route}`)
 
-const PLACEHOLDER_LEGAL = () => toast("The Privacy Policy and Terms aren't written yet (D9). Joe is drafting them.")
+const PLACEHOLDER_LEGAL = () => planned("Terms, Privacy Policy and License", "The text is being drafted.")
 
 export function Splash() {
   const [email, setEmail] = useState("")

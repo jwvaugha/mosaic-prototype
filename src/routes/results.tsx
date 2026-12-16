@@ -3,6 +3,7 @@ import {
   BarChart3,
   ChevronDown,
   ClipboardCopy,
+  Dices,
   Download,
   FlaskConical,
   Info,
@@ -45,6 +46,8 @@ import {
 import { CategoricalFigures, CategoryRows, NumericDetail } from "@/results/detail"
 import { SCENARIOS, scenario, type ScenarioId } from "@/results/scenarios"
 import { OlderVersionNote, OriginNav, useResultsOrigin } from "@/results/origin"
+import { getRun, randomAnalysis } from "@/results/random-run"
+import { planned } from "@/lib/planned"
 
 // The results screen for one Analysis (CONTEXT.md: Results), as decided in
 // the design review of 2026-11-10 (requirements-draft.md, D5 → "results page
@@ -450,7 +453,10 @@ function ResultsTestMode({ s, set }: { s: Settings; set: (p: Partial<Settings>) 
 export function Results({ params = new URLSearchParams() }: { params?: URLSearchParams }) {
   const origin = useResultsOrigin(params)
   const [s, set] = useSettings()
-  const a = scenario(s.scenario)
+  // From Run analysis (?run=<case id, or "workup">), or a case of your own
+  // that ran one: made-up results for what was entered.
+  const run = getRun(params.get("run") ?? (origin?.c.own ? origin.c.id : null))
+  const a = run ? randomAnalysis(run) : scenario(s.scenario)
   const shown = ORDER.filter((id) => s.affinity || id !== "affinity")
   const [tab, setTab] = useState<EstimateId>("sex")
   const activeTab = shown.includes(tab) ? tab : shown[0]
@@ -482,7 +488,9 @@ export function Results({ params = new URLSearchParams() }: { params?: URLSearch
               <Strong>2 Variables added</Strong> to the Workup since ANALYSIS-{a.number}. These results don't include
               them.
             </p>
-            <Button size="sm">Run a new Analysis</Button>
+            <Button size="sm" onClick={() => planned("Run a new Analysis", "Re-running asks why first, then adds a version to the case.")}>
+              Run a new Analysis
+            </Button>
           </div>
         )}
 
@@ -490,6 +498,28 @@ export function Results({ params = new URLSearchParams() }: { params?: URLSearch
           <div className="flex flex-col gap-2">
             {origin ? (
               <OriginNav o={origin} />
+            ) : run ? (
+              <div className="flex flex-col gap-1">
+                <nav aria-label="Breadcrumb" className="text-xs text-muted-foreground">
+                  <a href="#/dashboard" className="hover:text-foreground hover:underline">
+                    Dashboard
+                  </a>
+                  {" / "}
+                  {run.caseId ? (
+                    <a href={`#/case/${run.caseId}`} className="hover:text-foreground hover:underline">
+                      Case {run.label}
+                    </a>
+                  ) : (
+                    `Case ${run.label}`
+                  )}
+                  {" / Results"}
+                </nav>
+                <Button variant="ghost" size="sm" className="-ml-2 w-fit" asChild>
+                  <a href={run.caseId ? "#/workup" : "#/"}>
+                    <ArrowLeft /> Back to Workup
+                  </a>
+                </Button>
+              </div>
             ) : (
             // Display-only: the standalone results prototype isn't wired to a
             // Workup, so going "back" would land testers in an unrelated
@@ -508,11 +538,11 @@ export function Results({ params = new URLSearchParams() }: { params?: URLSearch
             <div className="flex flex-col gap-1">
               <h1 className="text-3xl font-semibold">Results</h1>
               <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                <Strong>{origin ? `Case ${origin.c.label} · Version ${origin.v.n}` : a.workupLabel}</Strong>
+                <Strong>{origin ? `Case ${origin.c.label} · Version ${origin.v.n}` : run ? `Case ${a.workupLabel}` : a.workupLabel}</Strong>
                 <span aria-hidden>·</span>
                 <span>ANALYSIS-{a.number}</span>
                 <span aria-hidden>·</span>
-                <span>{origin ? `Analysed ${origin.v.date}` : a.ranAt}</span>
+                <span>{run ? a.ranAt : origin ? `Analysed ${origin.v.date}` : a.ranAt}</span>
                 <span aria-hidden>·</span>
                 <span>Model {MODEL.version}</span>
               </p>
@@ -522,13 +552,24 @@ export function Results({ params = new URLSearchParams() }: { params?: URLSearch
             <Button variant="outline" onClick={copy}>
               <ClipboardCopy /> Copy summary
             </Button>
-            <Button onClick={() => toast("Display-only in the prototype", { description: "The packet would download here." })}>
+            <Button onClick={() => planned("Download results packet", "Its format is still to be agreed with the PIs.")}>
               <Download /> Download results packet
             </Button>
           </div>
         </header>
 
         {origin && <OlderVersionNote o={origin} />}
+
+        {run && (
+          <div role="note" className="flex items-center gap-3 rounded-xl border border-dashed border-warning/60 bg-warning/5 px-4 py-3 text-sm">
+            <Dices className="size-4 shrink-0 text-warning" />
+            <p>
+              <strong>Made-up results.</strong> The model isn't connected to the prototype yet, so these numbers are
+              random. They do follow what you entered loosely: more observations give narrower ranges, and an estimate
+              with no Regions that inform it says there isn't enough evidence.
+            </p>
+          </div>
+        )}
 
         <section aria-label="Summary" className={cn("grid gap-3 sm:grid-cols-2", shown.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
           {shown.map((id) => (

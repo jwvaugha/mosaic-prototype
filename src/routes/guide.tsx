@@ -48,6 +48,38 @@ const k = (s: string) => <Kbd>{s}</Kbd>
 
 const UPDATES: Update[] = [
   {
+    id: "2026-12-16-run-analysis",
+    date: "2026-12-16",
+    title: "Run analysis now opens results",
+    intro: <>Data entry and results are joined up, and planned features say so when you click them.</>,
+    notes: true,
+    changes: [
+      {
+        title: <>From Run analysis to results</>,
+        body: (
+          <>
+            Run analysis now opens the results for what you entered, and Back to Workup finds your entries as you left
+            them. The model isn't connected
+            yet, so the numbers are made up, and the page says so. They follow your data loosely: more observations
+            give narrower ranges, and an estimate with no Regions that inform it says there isn't enough evidence. A
+            case you started shows as analysed on the dashboard, with View results.
+          </>
+        ),
+        how: <>Enter a few values, then press Analyze in the footer and Run analysis.</>,
+      },
+      {
+        title: <>Planned features say they're planned</>,
+        body: (
+          <>
+            Buttons for features that are planned but not built yet now answer with a short "planned" message: About,
+            Help and tutorials, Profile and settings, Import data, Download progress, Open file, Download .mos and the
+            results packet, among others.
+          </>
+        ),
+      },
+    ],
+  },
+  {
     id: "2026-12-16-flag-status",
     date: "2026-12-16",
     title: "A flag shows where a field's status does",

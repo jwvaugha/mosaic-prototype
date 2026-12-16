@@ -1,4 +1,5 @@
-import { ChevronDown, CircleUserRound, Download, HardDrive, Lightbulb, LogOut, NotebookText, Pencil } from "lucide-react"
+import { BookOpen, ChevronDown, CircleUserRound, Download, HardDrive, Lightbulb, LogOut, NotebookText, Pencil, Settings } from "lucide-react"
+import { planned } from "@/lib/planned"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
@@ -17,7 +18,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 //   WorkupFooter  only what concerns the dataset as a whole: the Workup's
 //                 case number, save status, Download progress, Analyze
 //   SubFooter     a very short strip for prototype controls (Test mode)
-// Everything but Help, Analyze and Test mode is display-only.
+// Controls for planned features answer with a "planned" message.
 
 // Help: brings the intro card back (testers closed it and couldn't find it
 // again; feedback 2026-11-09) and links to the design updates page.
@@ -51,6 +52,9 @@ export function AppHeader({ onShowIntro, signedOut }: { onShowIntro?: () => void
                 <Lightbulb /> How scoring works
               </DropdownMenuItem>
             )}
+            <DropdownMenuItem onSelect={() => planned("Help and tutorials", "Help pages and tutorials. The content is being written.")}>
+              <BookOpen /> Help and tutorials
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href="#/guide">
                 <NotebookText /> Design updates
@@ -58,7 +62,14 @@ export function AppHeader({ onShowIntro, signedOut }: { onShowIntro?: () => void
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <span>About</span>
+        <button
+          type="button"
+          tabIndex={-1}
+          className="rounded-sm hover:text-foreground hover:underline"
+          onClick={() => planned("About", "About MOSAIC, the team, the model and how to cite it. The content is being written.")}
+        >
+          About
+        </button>
       </nav>
       <span className="flex-1" />
       {!signedOut && (
@@ -74,6 +85,11 @@ export function AppHeader({ onShowIntro, signedOut }: { onShowIntro?: () => void
             <DropdownMenuLabel className="font-normal text-muted-foreground">
               {account ? `Signed in as ${account.name}` : "Signed in (prototype)"}
             </DropdownMenuLabel>
+            <DropdownMenuItem
+              onSelect={() => planned("Profile and settings", "Your details, and your default for where cases are kept.")}
+            >
+              <Settings /> Profile and settings
+            </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <a href="#/welcome">
                 <LogOut /> Sign out
@@ -117,7 +133,7 @@ export function WorkupFooter({
           </span>
         )}
         {!caseHref && (
-          <Button variant="ghost" size="icon-sm" tabIndex={-1} aria-label="Rename">
+          <Button variant="ghost" size="icon-sm" tabIndex={-1} aria-label="Rename" onClick={() => planned("Rename the case")}>
             <Pencil />
           </Button>
         )}
@@ -132,7 +148,14 @@ export function WorkupFooter({
         </TooltipTrigger>
         <TooltipContent className="md:hidden">{saveStatus}</TooltipContent>
       </Tooltip>
-      <Button variant="outline" size="sm" tabIndex={-1} className="text-xs" aria-label="Download progress">
+      <Button
+        variant="outline"
+        size="sm"
+        tabIndex={-1}
+        className="text-xs"
+        aria-label="Download progress"
+        onClick={() => planned("Download progress", "Save what you've entered so far to a .mos file, to finish later.")}
+      >
         <Download />
         <span className="hidden md:inline">Download progress</span>
       </Button>

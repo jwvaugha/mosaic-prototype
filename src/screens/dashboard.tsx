@@ -49,7 +49,7 @@ export function Dashboard() {
           <p className="text-xs text-muted-foreground">{plural(active.length, "case")} · newest activity first</p>
         </div>
         <span className="flex-1" />
-        <Button variant="outline" onClick={() => displayOnly("Open file")}>
+        <Button variant="outline" onClick={() => displayOnly("Open file", "Open a .mos file to view it, continue it or start a new version from it.")}>
           <Upload /> Open file
         </Button>
         <Button

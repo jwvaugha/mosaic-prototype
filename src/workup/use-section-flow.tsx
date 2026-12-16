@@ -12,7 +12,10 @@ import {
   warningFields,
   type WorkupState,
 } from "@/domain/workup"
+import { getOpenWorkup } from "@/case/case-store"
+import { markAnalysed } from "@/case/cases"
 import { logEvent } from "@/lib/event-log"
+import { runFromWorkup, saveRun } from "@/results/random-run"
 import { flaggedItems, regionCounts, whereOf } from "./chrome-counts"
 import { useRail } from "./rail-context"
 import { useWorkup } from "./workup-context"
@@ -131,7 +134,14 @@ export function useSectionFlow() {
         onRun={() => {
           logEvent({ kind: "action", name: "runAnalysis", mode: policy.id })
           setDialog(null)
-          toast("Analysis submitted. The prototype stops here.")
+          // Made-up results for what was entered (the model isn't hosted).
+          // A case's Workup (#/workup) records the run against the case.
+          const o = window.location.hash.startsWith("#/workup") ? getOpenWorkup() : null
+          const run = runFromWorkup(state, o?.label ?? "MSUFAL016-26", o?.caseId)
+          const key = o?.caseId ?? "workup"
+          saveRun(key, run)
+          if (o?.caseId) markAnalysed(o.caseId, run.used.reduce((n, g) => n + g.variables.length, 0))
+          window.location.hash = `#/results?run=${encodeURIComponent(key)}`
         }}
       />
     </>

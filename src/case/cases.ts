@@ -184,10 +184,12 @@ type Changes = {
   deletedCases: string[]
   deletedVersions: Record<string, number[]>
   own: CaseSetup[]
+  // Own cases that ran an Analysis in data entry: Version 1 shows as analysed.
+  analysed: Record<string, { date: string; observations: number }>
 }
 
 const KEY = "mosaic-proto:cases"
-const EMPTY: Changes = { archived: {}, deletedCases: [], deletedVersions: {}, own: [] }
+const EMPTY: Changes = { archived: {}, deletedCases: [], deletedVersions: {}, own: [], analysed: {} }
 
 function read(): Changes {
   try {
@@ -225,6 +227,10 @@ export function deleteVersion(id: string, n: number) {
   write({ ...changes, deletedVersions: { ...changes.deletedVersions, [id]: [...(changes.deletedVersions[id] ?? []), n] } })
 }
 
+export function markAnalysed(id: string, observations: number) {
+  write({ ...changes, analysed: { ...changes.analysed, [id]: { date: TODAY, observations } } })
+}
+
 // Adds or updates a case started in New case → Inventory.
 export function saveOwnCase(setup: CaseSetup) {
   write({ ...changes, own: [setup, ...changes.own.filter((c) => c.id !== setup.id)] })
@@ -232,6 +238,7 @@ export function saveOwnCase(setup: CaseSetup) {
 
 // A case you started, as the dashboard shows it.
 function ownCase(setup: CaseSetup): DemoCase {
+  const ran = changes.analysed[setup.id!]
   return {
     id: setup.id!,
     label: setup.label,
@@ -244,11 +251,11 @@ function ownCase(setup: CaseSetup): DemoCase {
     versions: [
       {
         n: 1,
-        status: "in-progress",
-        date: "today",
-        dateLabel: "Started",
+        status: ran ? "analysed" : "in-progress",
+        date: ran ? ran.date : "today",
+        dateLabel: ran ? "Analysed" : "Started",
         regions: setup.regions ?? [],
-        observations: 0,
+        observations: ran?.observations ?? 0,
       },
     ],
   }

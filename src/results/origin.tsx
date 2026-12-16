@@ -15,7 +15,7 @@ export function useResultsOrigin(params: URLSearchParams): ResultsOrigin | null 
   const c = cases.find((x) => x.id === params.get("case"))
   const v = c?.versions.find((x) => String(x.n) === params.get("v"))
   if (!c || !v) return null
-  const from = (["dashboard", "archived", "case"] as const).find((f) => f === params.get("from")) ?? "case"
+  const from = (["dashboard", "archived", "case", "workup"] as const).find((f) => f === params.get("from")) ?? "case"
   const top = latest(c)
   return { c, v, from, newer: top && top.n > v.n ? top : undefined }
 }
@@ -24,6 +24,7 @@ const BACK: Record<From, (o: ResultsOrigin) => { label: string; href: string }> 
   case: (o) => ({ label: `Back to case ${o.c.label}`, href: `#/case/${o.c.id}` }),
   dashboard: () => ({ label: "Back to dashboard", href: "#/dashboard" }),
   archived: () => ({ label: "Back to archived cases", href: "#/archived" }),
+  workup: () => ({ label: "Back to Workup", href: "#/workup" }),
 }
 
 // Breadcrumb and Back, above the page title.
@@ -47,7 +48,7 @@ export function OriginNav({ o }: { o: ResultsOrigin }) {
         <a href={`#/case/${o.c.id}`} className="hover:text-foreground hover:underline">
           Case {o.c.label}
         </a>
-        {` / Version ${o.v.n} results`}
+        {o.from === "workup" ? " / Results" : ` / Version ${o.v.n} results`}
       </nav>
       <Button variant="ghost" size="sm" className="-ml-2 w-fit" asChild>
         <a href={back.href}>

@@ -100,7 +100,7 @@ export function CasePage({ id }: { id: string }) {
             </Button>
           )}
           {!file && (
-            <Button variant="outline" onClick={() => displayOnly(unsaved ? "Save to file" : "Download .mos")}>
+            <Button variant="outline" onClick={() => displayOnly(unsaved ? "Save to file" : "Download .mos", "One .mos file will hold the whole case, to keep or send.")}>
               {unsaved ? "Save to file" : "Download .mos"}
             </Button>
           )}
@@ -285,10 +285,10 @@ function VersionRows({ c, v, current, onDelete }: { c: DemoCase; v: Version; cur
                 <Button variant="ghost" size="sm" className="text-xs" onClick={() => viewResults(c, v, "case")}>
                   Results
                 </Button>
-                <Button variant="ghost" size="sm" className="text-xs" onClick={() => displayOnly("Data as analysed")}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => displayOnly("Data as analysed", "A read-only view of the values this Analysis used.")}>
                   Data as analysed
                 </Button>
-                <Button variant="ghost" size="sm" className="text-xs" onClick={() => displayOnly("Download results packet")}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => displayOnly("Download results packet", "Its format is still to be agreed with the PIs.")}>
                   Download results packet
                 </Button>
               </div>

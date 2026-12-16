@@ -24,7 +24,7 @@ const CENSUS_N: Record<string, number> = {
   "Middle Eastern or North African": 3,
 }
 
-function census(ps: [string, number][], illustrative?: boolean): CategoricalResult {
+export function census(ps: [string, number][], illustrative?: boolean): CategoricalResult {
   return {
     kind: "categorical",
     categories: ps.map(([label, p]) => ({ label, p, trainingN: CENSUS_N[label] })).sort((a, b) => b.p - a.p),
@@ -32,7 +32,7 @@ function census(ps: [string, number][], illustrative?: boolean): CategoricalResu
   }
 }
 
-function sex(m: number, illustrative?: boolean): CategoricalResult {
+export function sex(m: number, illustrative?: boolean): CategoricalResult {
   return {
     kind: "categorical",
     categories: [
@@ -43,8 +43,8 @@ function sex(m: number, illustrative?: boolean): CategoricalResult {
   }
 }
 
-const AGE = { lo: 10, step: 10 }
-const STATURE = { lo: 130, step: 5 }
+export const AGE = { lo: 10, step: 10 }
+export const STATURE = { lo: 130, step: 5 }
 
 // "Bone · Variable" names from the dictionary, grouped by Region, for the
 // larger made-up input lists. The dictionary spells one name wrongly.

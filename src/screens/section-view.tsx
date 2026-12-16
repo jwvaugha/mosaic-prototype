@@ -1,4 +1,5 @@
 import { CircleHelp, FileUp } from "lucide-react"
+import { planned } from "@/lib/planned"
 import { useLayoutEffect, useState } from "react"
 import { BoneGroupHeader } from "@/components/mosaic/bone-group-header"
 import { CalculatedGroup } from "@/components/mosaic/calculated-group"
@@ -141,7 +142,13 @@ export function SectionView({
               // Generic on purpose: which file formats apply depends on the
               // Region (3Skull and FORDISC are cranial). Display-only.
               <ButtonGroup>
-                <Button variant="outline" size="sm" tabIndex={-1} className="text-xs">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  tabIndex={-1}
+                  className="text-xs"
+                  onClick={() => planned("Import data", "Fill a section's measurements from a 3Skull or FORDISC file.")}
+                >
                   <FileUp /> Import data
                 </Button>
                 <Tooltip>

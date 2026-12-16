@@ -43,6 +43,17 @@ function focusInto(el: HTMLElement) {
   target.focus({ preventScroll: true })
 }
 
+const SAVED = "mosaic-proto:workup:"
+
+function readSaved(key: string, version?: string): WorkupState | null {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SAVED + key) ?? "null") as { version?: string; state: WorkupState } | null
+    return s && s.version === version ? { ...s.state, noteEditor: null } : null
+  } catch {
+    return null
+  }
+}
+
 export function focusKey(f: Focus): string | null {
   if (!f) return null
   if (f.kind === "field") return f.id
@@ -50,9 +61,32 @@ export function focusKey(f: Focus): string | null {
   return `${f.kind}:${f.id}`
 }
 
-export function WorkupProvider({ children }: { children: ReactNode }) {
+// `persistKey`: a case's Workup keeps what was entered for the tab, so leaving
+// it (for results, the case page or the dashboard) and coming back finds it
+// as it was. `version` says which Test mode setup it belongs to; another
+// setup, or Start again, starts fresh.
+export function WorkupProvider({
+  children,
+  persistKey,
+  version,
+}: {
+  children: ReactNode
+  persistKey?: string
+  version?: string
+}) {
   const { config } = useConfig()
-  const [state, rawDispatch] = useReducer(reducer, null, () => initialState(config.seed, config.start, config.refStartsOn))
+  const [state, rawDispatch] = useReducer(reducer, null, () => {
+    const saved = persistKey ? readSaved(persistKey, version) : null
+    return saved ?? initialState(config.seed, config.start, config.refStartsOn)
+  })
+  useEffect(() => {
+    if (!persistKey) return
+    try {
+      sessionStorage.setItem(SAVED + persistKey, JSON.stringify({ version, state }))
+    } catch {
+      // ignore
+    }
+  }, [persistKey, version, state])
   const elements = useRef(new Map<string, HTMLElement>())
 
   const dispatch = useCallback(

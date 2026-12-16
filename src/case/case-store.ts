@@ -121,6 +121,10 @@ export function setOpenWorkup(next: OpenWorkup) {
   listeners.forEach((l) => l())
 }
 
+export function getOpenWorkup() {
+  return open
+}
+
 export function useOpenWorkup() {
   return useSyncExternalStore(subscribe, () => open)
 }
