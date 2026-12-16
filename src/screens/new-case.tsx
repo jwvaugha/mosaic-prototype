@@ -187,6 +187,12 @@ export function NewCase() {
       <SetupFooter
         caseLabel={label.trim() || undefined}
         saveStatus={storage === DEFAULT_STORAGE ? "Not saved yet" : "Not saved yet · will be kept on the server"}
+        secondary={
+          // Nothing is kept until Continue.
+          <Button variant="ghost" size="sm" className="text-xs" asChild>
+            <a href="#/dashboard">Cancel</a>
+          </Button>
+        }
         primary={
           <Button size="sm" className="text-xs" onClick={onContinue}>
             Continue <ArrowRight />

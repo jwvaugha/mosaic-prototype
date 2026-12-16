@@ -94,6 +94,8 @@ export function useCase() {
 // dashboard case opened with Resume editing. Kept apart from the setup, so
 // opening a dashboard case doesn't overwrite the case you set up.
 export type OpenWorkup = {
+  // The dashboard case it belongs to; its case page is the way back.
+  caseId?: string
   label: string
   regions: string[]
   // Footer save status.

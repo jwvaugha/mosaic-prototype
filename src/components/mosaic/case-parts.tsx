@@ -42,6 +42,7 @@ export function openWorkup(c: DemoCase) {
   const regions = c.own ? v.regions : storedOrder().filter((r) => v.regions.includes(r))
   const first = regions.flatMap((r) => sections.filter((s) => s.region === r))[0]
   setOpenWorkup({
+    caseId: c.id,
     label: c.label,
     regions,
     saveStatus:
@@ -55,8 +56,16 @@ export function openWorkup(c: DemoCase) {
   window.location.hash = "#/workup"
 }
 
-export function viewResults() {
-  window.location.hash = "#/results"
+// Where a results page was opened from, so it can lead back there and say
+// which case and version it shows.
+export type From = "dashboard" | "archived" | "case"
+
+export function resultsHref(c: DemoCase, v: Version, from: From) {
+  return `#/results?${new URLSearchParams({ case: c.id, v: String(v.n), from })}`
+}
+
+export function viewResults(c: DemoCase, v: Version, from: From) {
+  window.location.hash = resultsHref(c, v, from)
 }
 
 export function displayOnly(what: string) {
@@ -64,14 +73,15 @@ export function displayOnly(what: string) {
 }
 
 // The main action for a case's latest version.
-export function PrimaryAction({ c, size = "sm", strong }: { c: DemoCase; size?: "sm" | "default"; strong?: boolean }) {
+export function PrimaryAction({ c, from, size = "sm", strong }: { c: DemoCase; from: From; size?: "sm" | "default"; strong?: boolean }) {
   const v = c.versions.find((x) => x.status !== "deleted")
   if (!v) return null
   const variant = strong ? "default" : "outline"
-  if (c.kept === "file") return <OpenFromFile c={c} v={v} label={v.status === "analysed" ? "Open from file…" : "Continue from file…"} size={size} variant={variant} />
+  if (c.kept === "file")
+    return <OpenFromFile c={c} v={v} from={from} label={v.status === "analysed" ? "Open from file…" : "Continue from file…"} size={size} variant={variant} />
   if (v.status === "analysed")
     return (
-      <Button size={size} variant={variant} onClick={viewResults}>
+      <Button size={size} variant={variant} onClick={() => viewResults(c, v, from)}>
         View results
       </Button>
     )
@@ -88,12 +98,14 @@ export function PrimaryAction({ c, size = "sm", strong }: { c: DemoCase; size?: 
 export function OpenFromFile({
   c,
   v,
+  from,
   label,
   size = "sm",
   variant = "outline",
 }: {
   c: DemoCase
   v: Version
+  from: From
   label: string
   size?: "sm" | "default"
   variant?: "default" | "outline"
@@ -118,7 +130,7 @@ export function OpenFromFile({
         </p>
         {v.status === "analysed" && (
           <div className="flex flex-col items-start gap-1">
-            <Button size="sm" onClick={viewResults}>
+            <Button size="sm" onClick={() => viewResults(c, v, from)}>
               View it
             </Button>
             <span className="text-xs text-muted-foreground">Read-only. Nothing new is kept, and it's gone when you close the tab.</span>

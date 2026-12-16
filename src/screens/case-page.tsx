@@ -106,7 +106,7 @@ export function CasePage({ id }: { id: string }) {
           )}
           {v &&
             (file ? (
-              <OpenFromFile c={c} v={v} label="Open latest file…" size="default" variant="default" />
+              <OpenFromFile c={c} v={v} from="case" label="Open latest file…" size="default" variant="default" />
             ) : v.status === "in-progress" ? (
               <Button onClick={() => openWorkup(c)}>Resume editing Version {v.n}</Button>
             ) : (
@@ -236,13 +236,13 @@ function VersionRows({ c, v, current, onDelete }: { c: DemoCase; v: Version; cur
         <td>
           <span className="flex items-center justify-end gap-2">
             {file ? (
-              <OpenFromFile c={c} v={v} label="Open from file…" />
+              <OpenFromFile c={c} v={v} from="case" label="Open from file…" />
             ) : v.status === "in-progress" ? (
               <Button size="sm" onClick={() => openWorkup(c)}>
                 Resume editing
               </Button>
             ) : (
-              <Button size="sm" variant="outline" onClick={viewResults}>
+              <Button size="sm" variant="outline" onClick={() => viewResults(c, v, "case")}>
                 View results
               </Button>
             )}
@@ -282,7 +282,7 @@ function VersionRows({ c, v, current, onDelete }: { c: DemoCase; v: Version; cur
                 ))}
               </div>
               <div className="flex flex-wrap gap-1">
-                <Button variant="ghost" size="sm" className="text-xs" onClick={viewResults}>
+                <Button variant="ghost" size="sm" className="text-xs" onClick={() => viewResults(c, v, "case")}>
                   Results
                 </Button>
                 <Button variant="ghost" size="sm" className="text-xs" onClick={() => displayOnly("Data as analysed")}>

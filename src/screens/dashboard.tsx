@@ -2,7 +2,7 @@ import { Archive, ArchiveRestore, ChevronDown, ChevronRight, Ellipsis, FilePlus,
 import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { AppHeader, SubFooter } from "@/components/mosaic/app-header"
-import { displayOnly, KEPT, PrimaryAction, StatusBadge, StorageBadge, viewResults } from "@/components/mosaic/case-parts"
+import { displayOnly, KEPT, PrimaryAction, StatusBadge, StorageBadge, viewResults, type From } from "@/components/mosaic/case-parts"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -80,6 +80,7 @@ export function Dashboard() {
             <li key={c.id}>
               <CaseCard
                 c={c}
+                from="dashboard"
                 menu={
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -151,6 +152,7 @@ export function ArchivedCases() {
             <li key={c.id}>
               <CaseCard
                 c={c}
+                from="archived"
                 menu={
                   <Button
                     variant="outline"
@@ -189,7 +191,7 @@ function Page({ children }: { children: ReactNode }) {
   )
 }
 
-function CaseCard({ c, menu }: { c: DemoCase; menu: ReactNode }) {
+function CaseCard({ c, from, menu }: { c: DemoCase; from: From; menu: ReactNode }) {
   const [showEarlier, setShowEarlier] = useState(false)
   const v = latest(c)
   const earlier = c.versions.filter((x) => x !== v)
@@ -216,7 +218,7 @@ function CaseCard({ c, menu }: { c: DemoCase; menu: ReactNode }) {
         </a>
         {menu}
       </header>
-      {v && <VersionRow c={c} v={v} latestOne={earlier.length > 0} />}
+      {v && <VersionRow c={c} v={v} from={from} latestOne={earlier.length > 0} />}
       {earlier.length > 0 && (
         <>
           <button
@@ -235,7 +237,7 @@ function CaseCard({ c, menu }: { c: DemoCase; menu: ReactNode }) {
                   Version {e.n} · deleted {e.date}
                 </div>
               ) : (
-                <VersionRow key={e.n} c={c} v={e} earlier />
+                <VersionRow key={e.n} c={c} v={e} from={from} earlier />
               ),
             )}
         </>
@@ -244,7 +246,7 @@ function CaseCard({ c, menu }: { c: DemoCase; menu: ReactNode }) {
   )
 }
 
-function VersionRow({ c, v, latestOne, earlier }: { c: DemoCase; v: Version; latestOne?: boolean; earlier?: boolean }) {
+function VersionRow({ c, v, from, latestOne, earlier }: { c: DemoCase; v: Version; from: From; latestOne?: boolean; earlier?: boolean }) {
   const [showRegions, setShowRegions] = useState(false)
   // As in the Figma: the filled action and accent bar mark a case kept in
   // MOSAIC with a version in progress.
@@ -283,17 +285,17 @@ function VersionRow({ c, v, latestOne, earlier }: { c: DemoCase; v: Version; lat
         {showRegions && <p className="text-xs text-muted-foreground">{v.regions.join(" · ") || "None yet"}</p>}
       </div>
       <div className="justify-self-start sm:justify-self-end">
-        {earlier ? <PrimaryActionForVersion c={c} /> : <PrimaryAction c={c} strong={current} />}
+        {earlier ? <PrimaryActionForVersion c={c} v={v} from={from} /> : <PrimaryAction c={c} from={from} strong={current} />}
       </div>
     </div>
   )
 }
 
 // Earlier versions are analysed and read-only: view their results.
-function PrimaryActionForVersion({ c }: { c: DemoCase }) {
+function PrimaryActionForVersion({ c, v, from }: { c: DemoCase; v: Version; from: From }) {
   if (c.kept === "file") return <span className="text-xs text-muted-foreground italic">In your file</span>
   return (
-    <Button size="sm" variant="outline" onClick={viewResults}>
+    <Button size="sm" variant="outline" onClick={() => viewResults(c, v, from)}>
       View results
     </Button>
   )

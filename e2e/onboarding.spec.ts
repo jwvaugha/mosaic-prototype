@@ -22,14 +22,19 @@ test("a new account: sign up, verify, accept the terms, choose a default, then a
   await page.getByRole("button", { name: "Create account" }).click()
 
   await expect(page.getByText("jrivera@agency.gov")).toBeVisible()
+  // Wrong email goes back to the form, still filled in.
+  await page.getByRole("button", { name: "Change it" }).click()
+  await expect(page.getByLabel("Full name")).toHaveValue("Jordan Rivera")
+  await page.getByRole("button", { name: "Create account" }).click()
   await page.getByLabel("Code").fill("12a")
   await page.getByRole("button", { name: "Verify email" }).click()
   await expect(page.getByText("Enter the six digits from the email.")).toBeVisible()
   await page.getByLabel("Code").fill("123456")
   await page.getByRole("button", { name: "Verify email" }).click()
 
-  // Terms can't be skipped.
+  // Terms can't be skipped, but you can sign out instead.
   await expect(page.getByRole("button", { name: "Accept and continue" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible()
   await page.getByRole("checkbox").click()
   await page.getByRole("button", { name: "Accept and continue" }).click()
 

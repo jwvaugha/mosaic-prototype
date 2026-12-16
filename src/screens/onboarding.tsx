@@ -127,7 +127,11 @@ function PrivacySummary() {
 }
 
 export function SignUp() {
-  const [form, setForm] = useState({ name: "", email: "", affiliation: "", role: "", title: "" })
+  // Coming back from Verify ("Wrong email?") keeps what was typed.
+  const [form, setForm] = useState(() => {
+    const a = getAccount()
+    return { name: a?.name ?? "", email: a?.email ?? "", affiliation: a?.affiliation ?? "", role: a?.role ?? "", title: a?.title ?? "" }
+  })
   const [tried, setTried] = useState(false)
   const missing = {
     name: !form.name.trim(),
@@ -287,6 +291,12 @@ export function Verify() {
               Send a new code
             </Button>
           </div>
+          <p className="text-sm text-muted-foreground">
+            Wrong email?{" "}
+            <Button type="button" variant="link" size="sm" className="h-auto p-0" onClick={() => go("sign-up")}>
+              Change it
+            </Button>
+          </p>
         </form>
       </Card>
     </Frame>
@@ -347,6 +357,10 @@ export function Terms() {
           I've read and accept the Terms of Use and the Privacy Policy.
         </label>
         <div className="flex items-center gap-3">
+          {/* The way out without accepting (Figma 07 has the same). */}
+          <Button variant="ghost" onClick={() => go("welcome")}>
+            Sign out
+          </Button>
           <span className="text-xs text-muted-foreground">Terms version {TERMS_VERSION}</span>
           <span className="flex-1" />
           <Button

@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react"
+import { ArrowLeft, ArrowRight } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { AppHeader, SubFooter } from "@/components/mosaic/app-header"
 import { SetupFooter, StepsStrip } from "@/components/mosaic/case-frame"
@@ -73,6 +73,7 @@ export function Inventory() {
     setCase({ ...getCase()!, regions: ticked })
     saveOwnCase(getCase()!)
     setOpenWorkup({
+      caseId: getCase()!.id,
       label: setup.label,
       regions: ticked,
       saveStatus: setup.storage === "server" ? `Saved in MOSAIC · ${savedAt}` : "Not saved to a file yet · only in this browser",
@@ -192,6 +193,13 @@ export function Inventory() {
         onRename={() => (window.location.hash = "#/new-case")}
         saveStatus={setup.storage === "server" ? `Saved in MOSAIC · ${savedAt}` : "Not saved to a file yet · only in this browser"}
         showDownload
+        secondary={
+          <Button variant="ghost" size="sm" className="text-xs" asChild>
+            <a href="#/new-case">
+              <ArrowLeft /> Back
+            </a>
+          </Button>
+        }
         primary={
           <Button size="sm" className="text-xs" disabled={!firstSection} onClick={start}>
             Start data entry <ArrowRight />

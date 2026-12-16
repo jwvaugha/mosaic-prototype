@@ -44,6 +44,7 @@ import {
 } from "@/results/parts"
 import { CategoricalFigures, CategoryRows, NumericDetail } from "@/results/detail"
 import { SCENARIOS, scenario, type ScenarioId } from "@/results/scenarios"
+import { OlderVersionNote, OriginNav, useResultsOrigin } from "@/results/origin"
 
 // The results screen for one Analysis (CONTEXT.md: Results), as decided in
 // the design review of 2026-11-10 (requirements-draft.md, D5 → "results page
@@ -444,7 +445,10 @@ function ResultsTestMode({ s, set }: { s: Settings; set: (p: Partial<Settings>) 
 // ---------------------------------------------------------------------------
 // Page
 
-export function Results() {
+// `params`: the hash query. Opened from a case (case, v, from), the page
+// shows that case and version and leads back to where it was opened from.
+export function Results({ params = new URLSearchParams() }: { params?: URLSearchParams }) {
+  const origin = useResultsOrigin(params)
   const [s, set] = useSettings()
   const a = scenario(s.scenario)
   const shown = ORDER.filter((id) => s.affinity || id !== "affinity")
@@ -484,8 +488,12 @@ export function Results() {
 
         <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="flex flex-col gap-2">
-            {/* Display-only: the results prototype isn't wired to a Workup, so
-                going "back" would land testers in an unrelated data-entry session. */}
+            {origin ? (
+              <OriginNav o={origin} />
+            ) : (
+            // Display-only: the standalone results prototype isn't wired to a
+            // Workup, so going "back" would land testers in an unrelated
+            // data-entry session.
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="-ml-2 w-fit" tabIndex={0}>
@@ -496,14 +504,15 @@ export function Results() {
               </TooltipTrigger>
               <TooltipContent>Display-only in the prototype</TooltipContent>
             </Tooltip>
+            )}
             <div className="flex flex-col gap-1">
               <h1 className="text-3xl font-semibold">Results</h1>
               <p className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
-                <Strong>{a.workupLabel}</Strong>
+                <Strong>{origin ? `Case ${origin.c.label} · Version ${origin.v.n}` : a.workupLabel}</Strong>
                 <span aria-hidden>·</span>
                 <span>ANALYSIS-{a.number}</span>
                 <span aria-hidden>·</span>
-                <span>{a.ranAt}</span>
+                <span>{origin ? `Analysed ${origin.v.date}` : a.ranAt}</span>
                 <span aria-hidden>·</span>
                 <span>Model {MODEL.version}</span>
               </p>
@@ -518,6 +527,8 @@ export function Results() {
             </Button>
           </div>
         </header>
+
+        {origin && <OlderVersionNote o={origin} />}
 
         <section aria-label="Summary" className={cn("grid gap-3 sm:grid-cols-2", shown.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3")}>
           {shown.map((id) => (

@@ -13,13 +13,15 @@ import { NewCase } from "@/screens/new-case"
 import { SignUp, Splash, StorageDefault, Terms, Verify } from "@/screens/onboarding"
 
 export default function App() {
-  const route = useHashRoute()
+  const hashRoute = useHashRoute()
+  // A route can carry a query: #/results?case=a-016&v=2&from=case
+  const [route, query = ""] = hashRoute.split("?")
 
   if (route === "/kitchen-sink") return <KitchenSink />
   if (route === "/parts") return <Parts />
   if (route === "/guide") return <Guide />
   if (route === "/results-options") return <ResultsOptions />
-  if (route === "/results") return <Results />
+  if (route === "/results") return <Results params={new URLSearchParams(query)} />
   if (route === "/welcome") return <Splash />
   if (route === "/sign-up") return <SignUp />
   if (route === "/verify") return <Verify />

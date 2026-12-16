@@ -146,6 +146,18 @@ const UPDATES: Update[] = [
         ),
         how: <>Archive a case from its ⋯ menu, then open Show archived cases under the list.</>,
       },
+      {
+        title: <>Results always say which version, and lead back</>,
+        body: (
+          <>
+            Results opened from a case show where you came from (Dashboard / Case A-016 / Version 2 results) and a
+            button back to that page. An earlier version's results say so and name the case's latest version. In data
+            entry, the case name in the footer opens the case's history. New case has Cancel, and the Inventory has
+            Back.
+          </>
+        ),
+        how: <>Open a case's history and click View results on an earlier version.</>,
+      },
     ],
   },
   {

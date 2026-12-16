@@ -95,3 +95,57 @@ test("a case you start shows on the dashboard; Resume editing opens it", async (
   await expect(page.getByTestId("footer-case")).toHaveText("A-016")
   await expect(page.getByText("Saved in MOSAIC")).toBeVisible()
 })
+
+// No dead ends: every results page and Workup opened from a case leads back.
+test("results opened from a case page, the dashboard or a file say which version and lead back", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  // From the case page: an earlier version.
+  await page.goto("./#/case/a-016")
+  await page.getByRole("row", { name: /Version 2/ }).getByRole("button", { name: "View results" }).click()
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Dashboard / Case A-016 / Version 2 results")
+  await expect(page.getByText(/These are the results of Version 2, analysed 20 Nov\. The case's latest is Version 3, still in progress\./)).toBeVisible()
+  await page.screenshot({ path: "e2e/.shots/results-from-case.png" })
+  await page.getByRole("link", { name: "Back to case A-016" }).click()
+  await expect(page.getByRole("heading", { name: "Case A-016" })).toBeVisible()
+
+  // From the dashboard: an earlier version, back to the dashboard.
+  await page.goto("./#/dashboard")
+  await card(page, "A-016").getByRole("button", { name: "Show 2 earlier versions" }).click()
+  await card(page, "A-016").getByRole("button", { name: "View results" }).first().click()
+  await page.getByRole("link", { name: "Back to dashboard" }).click()
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+
+  // A file-kept case viewed from its file: read-only, and says so.
+  await card(page, "A-031").getByRole("button", { name: "Open from file…" }).click()
+  await page.getByRole("button", { name: "View it" }).click()
+  await expect(page.getByText(/Read-only, from A-031_v2\.mos/)).toBeVisible()
+  await expect(page.getByRole("link", { name: "Back to dashboard" })).toBeVisible()
+
+  // From the archived list, back to it.
+  await page.goto("./#/archived")
+  await card(page, "A-009").getByRole("button", { name: "View results" }).click()
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Archived cases / Case A-009")
+  await page.getByRole("link", { name: "Back to archived cases" }).click()
+  await expect(page.getByRole("heading", { name: "Archived cases" })).toBeVisible()
+})
+
+test("a Workup opened from a case links back to its case page; setup steps have Cancel and Back", async ({ page }) => {
+  await page.goto("./?dim=0#/case/a-016")
+  await page.getByRole("button", { name: "Resume editing Version 3" }).click()
+  await page.getByTestId("footer-case").click()
+  await expect(page.getByRole("heading", { name: "Case A-016" })).toBeVisible()
+
+  await page.goto("./#/dashboard")
+  await page.getByRole("button", { name: "New case" }).click()
+  await page.getByRole("link", { name: "Cancel" }).click()
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible()
+
+  await page.getByRole("button", { name: "New case" }).click()
+  await page.getByLabel("Analyst").fill("JV")
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("link", { name: "Back" }).click()
+  await expect(page.getByRole("heading", { name: "New case" })).toBeVisible()
+  await page.getByRole("button", { name: "Continue" }).click()
+  await page.getByRole("link", { name: "1 Case" }).click()
+  await expect(page.getByLabel("Analyst")).toHaveValue("JV")
+})

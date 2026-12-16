@@ -30,13 +30,17 @@ export function Prototype({ fromCase = false }: { fromCase?: boolean }) {
   return (
     <WorkupProvider key={`${config.incompletion}:${config.seed}:${config.start}:${resetKey}`}>
       <RailProvider regionsIn={regionsIn}>
-        <AppShell caseLabel={fromCase ? open?.label : undefined} saveStatus={fromCase ? open?.saveStatus : undefined} />
+        <AppShell
+          caseLabel={fromCase ? open?.label : undefined}
+          saveStatus={fromCase ? open?.saveStatus : undefined}
+          caseHref={fromCase && open?.caseId ? `#/case/${open.caseId}` : undefined}
+        />
       </RailProvider>
     </WorkupProvider>
   )
 }
 
-function AppShell({ caseLabel, saveStatus }: { caseLabel?: string; saveStatus?: string }) {
+function AppShell({ caseLabel, saveStatus, caseHref }: { caseLabel?: string; saveStatus?: string; caseHref?: string }) {
   const { state, dispatch } = useWorkup()
   const { policy } = useConfig()
   const { onKeyDown, onKeyDownCapture } = useWorkupKeyboard()
@@ -188,7 +192,7 @@ function AppShell({ caseLabel, saveStatus }: { caseLabel?: string; saveStatus?: 
         </div>
         {ref.open && ref.layout === "A" && <DockedColumn data={ref.data} onClose={ref.close} />}
       </SidebarProvider>
-      <WorkupFooter onAnalyze={onAnalyze} caseLabel={caseLabel} saveStatus={saveStatus} />
+      <WorkupFooter onAnalyze={onAnalyze} caseLabel={caseLabel} saveStatus={saveStatus} caseHref={caseHref} />
       <SubFooter>
         <TestModePanel
           fieldSummary={`This Workup: ${totals.recorded} recorded · ${totals.skipped} skipped · ${flaggedFields(state).length} flagged (of ${totals.total}).`}

@@ -90,21 +90,37 @@ export function WorkupFooter({
   onAnalyze,
   caseLabel = "MSUFAL016-26",
   saveStatus = "Saved on this device · 10:42",
+  caseHref,
 }: {
   onAnalyze: () => void
   caseLabel?: string
   saveStatus?: string
+  // The case page, when this Workup belongs to a case: the way back to it.
+  caseHref?: string
 }) {
   return (
     <footer className="z-20 flex h-14 shrink-0 items-center gap-3 border-t bg-background px-4 whitespace-nowrap lg:gap-5 lg:px-6">
       <span className="flex min-w-0 items-center gap-1.5">
         <span className="text-xs text-muted-foreground">Case</span>
-        <span className="truncate text-sm font-medium" data-testid="footer-case">
-          {caseLabel}
-        </span>
-        <Button variant="ghost" size="icon-sm" tabIndex={-1} aria-label="Rename">
-          <Pencil />
-        </Button>
+        {caseHref ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <a href={caseHref} className="truncate text-sm font-medium underline-offset-2 hover:underline" data-testid="footer-case">
+                {caseLabel}
+              </a>
+            </TooltipTrigger>
+            <TooltipContent>Case history</TooltipContent>
+          </Tooltip>
+        ) : (
+          <span className="truncate text-sm font-medium" data-testid="footer-case">
+            {caseLabel}
+          </span>
+        )}
+        {!caseHref && (
+          <Button variant="ghost" size="icon-sm" tabIndex={-1} aria-label="Rename">
+            <Pencil />
+          </Button>
+        )}
       </span>
       <span className="flex-1" />
       <Tooltip>
