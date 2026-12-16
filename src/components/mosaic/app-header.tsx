@@ -1,12 +1,14 @@
-import { ChevronDown, CircleUserRound, Download, HardDrive, Lightbulb, NotebookText, Pencil } from "lucide-react"
+import { ChevronDown, CircleUserRound, Download, HardDrive, Lightbulb, LogOut, NotebookText, Pencil } from "lucide-react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useAccount } from "@/case/account"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 // The page frame, top to bottom (Jackson, 2026-10-28):
@@ -19,16 +21,23 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 
 // Help: brings the intro card back (testers closed it and couldn't find it
 // again; feedback 2026-11-09) and links to the design updates page.
-export function AppHeader({ onShowIntro }: { onShowIntro?: () => void }) {
+// `signedOut`: the splash and sign-up screens, before there's an account,
+// show only Help and About.
+export function AppHeader({ onShowIntro, signedOut }: { onShowIntro?: () => void; signedOut?: boolean }) {
+  const account = useAccount()
   return (
     <header className="z-20 flex h-14 shrink-0 items-center gap-4 border-b bg-background px-4 whitespace-nowrap lg:gap-5 lg:px-6">
       <span className="text-lg leading-none font-semibold tracking-wide text-primary">MOSAIC</span>
       <nav className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="h-5 w-px bg-border" />
-        <a href="#/dashboard" tabIndex={-1} className="rounded-sm hover:text-foreground hover:underline">
-          Dashboard
-        </a>
-        <span className="h-5 w-px bg-border" />
+        {!signedOut && (
+          <>
+            <a href="#/dashboard" tabIndex={-1} className="rounded-sm hover:text-foreground hover:underline">
+              Dashboard
+            </a>
+            <span className="h-5 w-px bg-border" />
+          </>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger
             tabIndex={-1}
@@ -52,14 +61,27 @@ export function AppHeader({ onShowIntro }: { onShowIntro?: () => void }) {
         <span>About</span>
       </nav>
       <span className="flex-1" />
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <Button variant="ghost" size="icon" tabIndex={-1} aria-label="Profile" className="rounded-full">
-            <CircleUserRound className="size-6 text-muted-foreground" />
-          </Button>
-        </TooltipTrigger>
-        <TooltipContent>Profile (display-only)</TooltipContent>
-      </Tooltip>
+      {!signedOut && (
+        // The profile page isn't designed yet (PROF-01); the menu only signs
+        // out, which takes testers back to the splash.
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" tabIndex={-1} aria-label="Profile" className="rounded-full">
+              <CircleUserRound className="size-6 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onCloseAutoFocus={(e) => e.preventDefault()}>
+            <DropdownMenuLabel className="font-normal text-muted-foreground">
+              {account ? `Signed in as ${account.name}` : "Signed in (prototype)"}
+            </DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+              <a href="#/welcome">
+                <LogOut /> Sign out
+              </a>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
     </header>
   )
 }

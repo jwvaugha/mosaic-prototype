@@ -16,6 +16,9 @@ import {
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { setCase } from "@/case/case-store"
+import { updateAccount, useAccount } from "@/case/account"
+import { Kbd } from "@/components/ui/kbd"
+import { Keyboard } from "lucide-react"
 import { archiveCase, latest, plural, unarchiveCase, useCases, type DemoCase, type Version } from "@/case/cases"
 import { cn } from "@/lib/utils"
 
@@ -25,7 +28,10 @@ import { cn } from "@/lib/utils"
 // (flow 4); archived cases are one link away, under the list.
 
 export function Dashboard() {
-  const cases = useCases()
+  const account = useAccount()
+  // A brand-new account has no cases yet: only the ones it starts.
+  const fresh = !!account?.fresh
+  const cases = useCases().filter((c) => !fresh || c.own)
   const active = cases.filter((c) => !c.archived)
   const archived = cases.length - active.length
   const [confirming, setConfirming] = useState<DemoCase | null>(null)
@@ -58,8 +64,15 @@ export function Dashboard() {
       </div>
 
       {active.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-12 text-center text-sm text-muted-foreground">
-          No cases yet. Start one with New case, or open a .mos file.
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-24 text-center">
+          <FilePlus className="size-8 text-muted-foreground" />
+          <p className="font-medium">No cases yet</p>
+          <p className="text-sm text-muted-foreground">Start a case, or open a .mos file you saved earlier.</p>
+          {fresh && (
+            <Button variant="link" size="sm" className="mt-4 text-xs" onClick={() => updateAccount({ fresh: false })}>
+              Prototype: show the made-up example cases
+            </Button>
+          )}
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -92,6 +105,8 @@ export function Dashboard() {
           <Archive className="size-4" /> Show {plural(archived, "archived case")}
         </a>
       )}
+
+      <WelcomeDialog open={!!account && !account.welcomed} />
 
       <AlertDialog open={!!confirming} onOpenChange={(o) => !o && setConfirming(null)}>
         <AlertDialogContent>
@@ -281,5 +296,56 @@ function PrimaryActionForVersion({ c }: { c: DemoCase }) {
     <Button size="sm" variant="outline" onClick={viewResults}>
       View results
     </Button>
+  )
+}
+
+// The first-run welcome over the empty dashboard (Figma onboarding 05). The
+// tour itself isn't built: on the first Workup, the intro card beside the
+// first field covers the same keys. Whether a tour is needed at all is still
+// open (ONB-05, #43).
+function WelcomeDialog({ open }: { open: boolean }) {
+  const close = () => updateAccount({ welcomed: true })
+  const row = (keys: string[], text: string) => (
+    <li className="flex items-center gap-2">
+      {keys.map((k) => (
+        <Kbd key={k}>{k}</Kbd>
+      ))}
+      <span>{text}</span>
+    </li>
+  )
+  return (
+    <AlertDialog open={open}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <span className="flex size-9 items-center justify-center rounded-md bg-primary/5 text-primary">
+            <Keyboard className="size-5" />
+          </span>
+          <AlertDialogTitle>Welcome to MOSAIC</AlertDialogTitle>
+          <AlertDialogDescription>
+            A short tour shows what makes data entry quick. It runs on your first case and takes about a minute.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <ul className="flex flex-col gap-3 rounded-lg bg-muted p-4 text-sm">
+          {row(["Enter"], "Type a score or a measurement, and keep going")}
+          {row(["-"], "Skip what can't be scored")}
+          {row(["Option", "F"], "Flag what you'll come back to")}
+          {row(["R"], "Open or close the reference panel")}
+          {row(["←", "→"], "Set the Side on paired bones")}
+        </ul>
+        <AlertDialogFooter className="items-center">
+          <span className="mr-auto text-xs text-muted-foreground">Reopen it any time from Help.</span>
+          <AlertDialogCancel onClick={close}>Skip the tour</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              close()
+              setCase(null)
+              window.location.hash = "#/new-case"
+            }}
+          >
+            Start the tour
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

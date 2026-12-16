@@ -50,16 +50,31 @@ const UPDATES: Update[] = [
   {
     id: "2026-12-16-new-case",
     date: "2026-12-16",
-    title: "Before data entry: the dashboard, New case and Inventory",
+    title: "Before data entry: signing up, the dashboard, New case and Inventory",
     intro: (
       <>
-        The screens before data entry are now in the prototype. You can start from the dashboard, name a case, tick
-        its Regions and go on to scoring. Data entry itself works as before. The cases on the dashboard are made up,
+        The screens before data entry are now in the prototype. You can create an account, start from the
+        dashboard, name a case, tick its Regions and go on to scoring. Data entry itself works as before. The cases on the dashboard are made up,
         and nothing you do here is stored or sent.
       </>
     ),
     notes: true,
     changes: [
+      {
+        title: <>Signing up and first sign-in</>,
+        body: (
+          <>
+            The first screen offers sign-in and, before you sign in, a short summary of what MOSAIC sends and keeps.
+            Creating an account asks for your name, work email, affiliation and role, then a code from your email.
+            Next you accept the Terms of Use and Privacy Policy, and choose where your cases are kept by default.
+            DPAA-safe is chosen for you; you can pick the other mode. A new account then opens on an empty dashboard
+            with a short welcome. Sign-in is pretend, any six-digit code works, and the legal text isn't written yet.
+            Sign out from the profile menu at top right to start over.
+          </>
+        ),
+        how: <>Click Create an account on the first screen.</>,
+        goTo: { label: "Open the sign-in screen", href: "?dim=0#/welcome" },
+      },
       {
         title: <>Name the case and the analyst</>,
         body: (

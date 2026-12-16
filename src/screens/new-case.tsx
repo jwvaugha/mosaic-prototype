@@ -8,7 +8,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import { Input } from "@/components/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
-import { autoLabel, DEFAULT_STORAGE, getCase, setCase, STORAGE_MODES, type StorageMode } from "@/case/case-store"
+import { autoLabel, defaultStorage, getCase, setCase, STORAGE_MODES, type StorageMode } from "@/case/case-store"
 
 // Step 1 of a new case (Figma 00 / 00b, updated for the 2026-12-09 and
 // 2026-12-11 decisions):
@@ -19,6 +19,7 @@ import { autoLabel, DEFAULT_STORAGE, getCase, setCase, STORAGE_MODES, type Stora
 //     for this case" opens both modes as radios (CASE-02, #57). The modes are
 //     "DPAA-safe" (default) and "Keep my case history on the server".
 export function NewCase() {
+  const DEFAULT_STORAGE = defaultStorage()
   const existing = getCase()
   const [label, setLabel] = useState(() => existing?.label ?? autoLabel())
   const [auto, setAuto] = useState(existing?.autoLabel ?? true)

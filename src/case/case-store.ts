@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react"
+import { getAccount } from "./account"
 
 // The case a tester sets up in New case → Inventory, before data entry
 // (Figma: MOSAIC-Wireframing, "In context: Inventory → Data entry", 00–01b).
@@ -21,9 +22,11 @@ export const STORAGE_MODES: Record<StorageMode, { name: string; line: string; de
   },
 }
 
-// The account default. Profile settings don't exist yet, so it's fixed
-// (D1, resolved 2026-12-09: "DPAA-safe" is the default).
-export const DEFAULT_STORAGE: StorageMode = "dpaa-safe"
+// The account default, chosen at first sign-in (ONB-03); "DPAA-safe" when
+// there's no account (D1, resolved 2026-12-09).
+export function defaultStorage(): StorageMode {
+  return getAccount()?.defaultStorage ?? "dpaa-safe"
+}
 
 export type CaseSetup = {
   // Set at Continue on New case; the dashboard lists the case under it.

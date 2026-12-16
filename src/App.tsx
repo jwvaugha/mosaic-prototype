@@ -10,6 +10,7 @@ import { CasePage } from "@/screens/case-page"
 import { ArchivedCases, Dashboard } from "@/screens/dashboard"
 import { Inventory } from "@/screens/inventory"
 import { NewCase } from "@/screens/new-case"
+import { SignUp, Splash, StorageDefault, Terms, Verify } from "@/screens/onboarding"
 
 export default function App() {
   const route = useHashRoute()
@@ -19,6 +20,11 @@ export default function App() {
   if (route === "/guide") return <Guide />
   if (route === "/results-options") return <ResultsOptions />
   if (route === "/results") return <Results />
+  if (route === "/welcome") return <Splash />
+  if (route === "/sign-up") return <SignUp />
+  if (route === "/verify") return <Verify />
+  if (route === "/terms") return <Terms />
+  if (route === "/storage-default") return <StorageDefault />
   if (route === "/dashboard") return <Dashboard />
   if (route === "/archived") return <ArchivedCases />
   if (route.startsWith("/case/")) return <CasePage id={route.slice("/case/".length)} />
