@@ -33,7 +33,7 @@ export function rowAffordances({
   onToggleFlag: () => void
   onFlagReason: (r: FlagReason | undefined, text?: string) => void
   onClear: () => void
-}): { actions: RowAction[]; gutter?: ReactNode } {
+}): { actions: RowAction[]; statusBadge?: ReactNode } {
   // Any field can be Skipped (a score is cleared, with Undo) and flagged to
   // come back to; a scored Morph field can be cleared back to blank. Metric
   // values clear by deleting the text.
@@ -46,8 +46,9 @@ export function rowAffordances({
     onClear,
   }).filter((a) => (a.id === "skip" ? policy.allowSkip : a.id === "flag" ? policy.allowFlag : true))
   const actions = list
-  // A flagged field keeps its pill (with the optional reason) beside the row.
-  const gutter =
+  // A flagged field shows its flag (with the optional reason) in place of the
+  // row's status icon: flagged is a state of the field, like recorded.
+  const statusBadge =
     policy.allowFlag && field.flag ? (
       <ComeBackFlag
         name={name}
@@ -60,7 +61,7 @@ export function rowAffordances({
         onReason={onFlagReason}
       />
     ) : undefined
-  return { actions, gutter }
+  return { actions, statusBadge }
 }
 
 export function boneAffordances(policy: IncompletionPolicy, showKeyHints: boolean, onSkipBone: () => void): ReactNode {

@@ -48,6 +48,26 @@ const k = (s: string) => <Kbd>{s}</Kbd>
 
 const UPDATES: Update[] = [
   {
+    id: "2026-12-16-flag-status",
+    date: "2026-12-16",
+    title: "A flag shows where a field's status does",
+    intro: <>A flagged field now reads as a state of the field, like entered or Skipped.</>,
+    notes: true,
+    changes: [
+      {
+        title: <>The flag replaces the status mark</>,
+        body: (
+          <>
+            A flagged field's yellow flag now sits at the start of the row, in place of the entered or blank mark, at
+            the same size. Before, it sat after the input and pushed the row's buttons aside. Point at the flag to see
+            the reason; click it to add or change the reason.
+          </>
+        ),
+        how: <>Focus a field and press {k(FLAG_KEYS)}, then look at the start of its row.</>,
+      },
+    ],
+  },
+  {
     id: "2026-12-16-new-case",
     date: "2026-12-16",
     title: "Before data entry: signing up, the dashboard, New case and Inventory",

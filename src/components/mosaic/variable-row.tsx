@@ -12,12 +12,13 @@ import { RowStatus } from "./row-status"
 //
 // Rows know nothing about the active incompletion policy or reference layout:
 // the policy passes its affordances in through `actions` (start of the
-// trailing group) and `gutter` (outside the row), and the reference presenter
-// uses `below`.
+// trailing group) and `statusBadge` (in place of the status icon, e.g. the
+// flag), and the reference presenter uses `below`.
 
 export type RowSlots = {
   actions?: RowAction[]
-  gutter?: ReactNode
+  // Replaces the status icon at the start of the row, at the same size.
+  statusBadge?: ReactNode
   below?: ReactNode
   // Shown under the row, e.g. an out-of-range message.
   message?: ReactNode
@@ -47,7 +48,7 @@ export function VariableRow({
   hasReference,
   onOpenReference,
   actions,
-  gutter,
+  statusBadge,
   below,
   message,
   labelWidth,
@@ -90,7 +91,7 @@ export function VariableRow({
       >
         {/* On narrow panes the input and then the actions wrap below the name. */}
         <div className="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-2">
-          <RowStatus status={status} className="size-4" />
+          {statusBadge ?? <RowStatus status={status} className="size-4" />}
           {/* The name column starts at 160 px and grows to its full width, so
               a narrow pane shrinks it (long names wrap) before the input has to
               move below it. */}
@@ -106,8 +107,6 @@ export function VariableRow({
               move below the name as one line, never apart. */}
           <div className="flex min-w-fit flex-1 items-center gap-3">
             <div className="flex shrink-0 items-center">{children}</div>
-            {/* A flagged field's pill stays visible after the input. */}
-            {gutter && <div className="shrink-0">{gutter}</div>}
             {noteSlot}
             <div
               className={cn(

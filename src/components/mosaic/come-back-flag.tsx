@@ -9,7 +9,10 @@ import { Input } from "@/components/ui/input"
 import { useWorkup } from "@/workup/workup-context"
 import { cn } from "@/lib/utils"
 
-// WF / Come-back flag (Flows 2.1, 2.2). Sits in the gutter right of the row.
+// WF / Come-back flag (Flows 2.1, 2.2). The flagged state sits where the
+// row's status icon is, at the same size, replacing it (Jackson, 2026-12-16:
+// it's a state like "entered", and beside the input it pushed the row's
+// controls aside).
 //   Offer:   dashed chip "Flag ⌥F", on hover or focus
 //   Flagged: highlighter-yellow flag icon; the reason is in its label and
 //            tooltip
@@ -88,9 +91,10 @@ export function ComeBackFlag({
             setDraft(text ?? "")
             setOpen((o) => !o)
           }}
-          className="mt-[3px] flex size-6 items-center justify-center rounded-full border border-flag-border bg-flag text-flag-foreground"
+          // 16 px like the status icons, with a larger invisible hit area.
+          className="relative flex size-4 shrink-0 items-center justify-center rounded-full border border-flag-border bg-flag text-flag-foreground after:absolute after:-inset-1.5"
         >
-          <Flag className="size-3.5" />
+          <Flag className="size-2.5" />
         </button>
       </PopoverAnchor>
       <PopoverContent
