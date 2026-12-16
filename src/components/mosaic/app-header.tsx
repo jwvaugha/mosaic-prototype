@@ -62,12 +62,14 @@ export function AppHeader({ onShowIntro }: { onShowIntro?: () => void }) {
   )
 }
 
-export function WorkupFooter({ onAnalyze }: { onAnalyze: () => void }) {
+export function WorkupFooter({ onAnalyze, caseLabel = "MSUFAL016-26" }: { onAnalyze: () => void; caseLabel?: string }) {
   return (
     <footer className="z-20 flex h-14 shrink-0 items-center gap-3 border-t bg-background px-4 whitespace-nowrap lg:gap-5 lg:px-6">
       <span className="flex min-w-0 items-center gap-1.5">
         <span className="text-xs text-muted-foreground">Case</span>
-        <span className="truncate text-sm font-medium">MSUFAL016-26</span>
+        <span className="truncate text-sm font-medium" data-testid="footer-case">
+          {caseLabel}
+        </span>
         <Button variant="ghost" size="icon-sm" tabIndex={-1} aria-label="Rename">
           <Pencil />
         </Button>

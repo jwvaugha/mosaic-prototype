@@ -48,6 +48,56 @@ const k = (s: string) => <Kbd>{s}</Kbd>
 
 const UPDATES: Update[] = [
   {
+    id: "2026-12-16-new-case",
+    date: "2026-12-16",
+    title: "Starting a case: New case and Inventory",
+    intro: (
+      <>
+        The two steps before data entry are now in the prototype, so you can go from naming a case to scoring it. Data
+        entry itself works as before.
+      </>
+    ),
+    notes: true,
+    changes: [
+      {
+        title: <>Name the case and the analyst</>,
+        body: (
+          <>
+            A new case starts with a label MOSAIC makes up. Type over it to use your lab's case number instead. The
+            Analyst is required, because it's printed on the results packet. The made-up label's pattern is a
+            placeholder; tell us what you'd want it to look like.
+          </>
+        ),
+        how: <>Start a new case and try Continue with the Analyst left empty.</>,
+        goTo: { label: "Start a new case", href: "?dim=0#/new-case" },
+      },
+      {
+        title: <>Choose where this case is kept</>,
+        body: (
+          <>
+            Under the fields you'll see your default storage mode, DPAA-safe: your values and results stay in this
+            browser and in files you download. Change for this case lets you keep this one case on the server
+            instead. Your default stays the same. Nothing is actually stored or sent in the prototype.
+          </>
+        ),
+        how: <>On New case, click Change for this case.</>,
+      },
+      {
+        title: <>Tick the Regions you have</>,
+        body: (
+          <>
+            The Inventory shows the skeleton beside the list of Regions. Point at a Region on either one and both
+            light up. Click either one to tick or untick it. The list gives each Region's Metric and Morphological
+            counts and the total you'll be offered. Data entry then opens on the first Region you ticked, and the ones
+            you left out show “+ add” in the Region rail, so you can still bring them in. The skeleton drawing is a
+            stand-in until the MOSAIC artwork arrives.
+          </>
+        ),
+        how: <>After New case, untick a Region or two, then Start data entry.</>,
+      },
+    ],
+  },
+  {
     id: "2026-11-18-flag",
     date: "2026-11-18",
     title: "“Come back to” is now Flag",

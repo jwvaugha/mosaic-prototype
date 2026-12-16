@@ -17,21 +17,26 @@ import { useSectionFlow } from "@/workup/use-section-flow"
 import { useWorkup, WorkupProvider } from "@/workup/workup-context"
 import { useWorkupKeyboard } from "@/workup/use-workup-keyboard"
 import { SectionView } from "./section-view"
+import { useCase } from "@/case/case-store"
 
-export function Prototype() {
+// `fromCase`: the Workup of the case set up in New case → Inventory: its
+// ticked Regions are the ones in the Workup, and the footer shows its label.
+export function Prototype({ fromCase = false }: { fromCase?: boolean }) {
   const { config, resetKey } = useConfig()
+  const setup = useCase()
+  const regionsIn = fromCase ? (setup?.regions ?? undefined) : undefined
   // Changing the policy, the scenario or the opening section starts a fresh
   // Workup, as does "Start again" in Test mode.
   return (
     <WorkupProvider key={`${config.incompletion}:${config.seed}:${config.start}:${resetKey}`}>
-      <RailProvider>
-        <AppShell />
+      <RailProvider regionsIn={regionsIn}>
+        <AppShell caseLabel={fromCase ? setup?.label : undefined} />
       </RailProvider>
     </WorkupProvider>
   )
 }
 
-function AppShell() {
+function AppShell({ caseLabel }: { caseLabel?: string }) {
   const { state, dispatch } = useWorkup()
   const { policy } = useConfig()
   const { onKeyDown, onKeyDownCapture } = useWorkupKeyboard()
@@ -183,7 +188,7 @@ function AppShell() {
         </div>
         {ref.open && ref.layout === "A" && <DockedColumn data={ref.data} onClose={ref.close} />}
       </SidebarProvider>
-      <WorkupFooter onAnalyze={onAnalyze} />
+      <WorkupFooter onAnalyze={onAnalyze} caseLabel={caseLabel} />
       <SubFooter>
         <TestModePanel
           fieldSummary={`This Workup: ${totals.recorded} recorded · ${totals.skipped} skipped · ${flaggedFields(state).length} flagged (of ${totals.total}).`}

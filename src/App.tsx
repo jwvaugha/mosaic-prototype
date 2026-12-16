@@ -6,6 +6,8 @@ import { KitchenSink } from "@/routes/kitchen-sink"
 import { Parts } from "@/routes/parts"
 import { Results } from "@/routes/results"
 import { ResultsOptions } from "@/routes/results-options"
+import { Inventory } from "@/screens/inventory"
+import { NewCase } from "@/screens/new-case"
 
 export default function App() {
   const route = useHashRoute()
@@ -15,6 +17,16 @@ export default function App() {
   if (route === "/guide") return <Guide />
   if (route === "/results-options") return <ResultsOptions />
   if (route === "/results") return <Results />
+  if (route === "/new-case") return <NewCase />
+  if (route === "/inventory") return <Inventory />
+  // A case set up in New case → Inventory. "#/" stays the demo Workup that
+  // the guide's Try it links open.
+  if (route === "/workup")
+    return (
+      <ConfigProvider>
+        <Prototype fromCase />
+      </ConfigProvider>
+    )
 
   return (
     <ConfigProvider>

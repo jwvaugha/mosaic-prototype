@@ -27,7 +27,7 @@ export type RailState = {
 const ANATOMICAL = REGIONS.map((r) => r.name)
 const DEFAULT_ORDER_KEY = "mosaic-proto:rail-order"
 
-function storedOrder(): string[] {
+export function storedOrder(): string[] {
   try {
     const raw = JSON.parse(localStorage.getItem(DEFAULT_ORDER_KEY) ?? "null")
     // Only trust a stored order that names exactly the known Regions.
@@ -53,6 +53,13 @@ function initialRail(recordedIn: (region: string) => number): RailState {
   return { order: storedOrder(), membership, kept, expanded, mode: "default", savedDefault: false }
 }
 
+function fromInventory(regionsIn: string[] | undefined, rail: RailState): RailState {
+  if (!regionsIn) return rail
+  const membership: Record<string, Membership> = {}
+  for (const r of REGIONS) membership[r.name] = regionsIn.includes(r.name) ? "in" : "out"
+  return { ...rail, membership, kept: {} }
+}
+
 type RailContextValue = {
   rail: RailState
   // Enterable section ids in rail order, leaving out Regions not in the Workup.
@@ -68,15 +75,20 @@ type RailContextValue = {
 
 const RailContext = createContext<RailContextValue | null>(null)
 
-export function RailProvider({ children }: { children: ReactNode }) {
+// `regionsIn`: the Regions ticked at Inventory. The rest start as left out
+// ("+ add"); none are set aside, since a new case has no values yet.
+export function RailProvider({ children, regionsIn }: { children: ReactNode; regionsIn?: string[] }) {
   const { state } = useWorkup()
   const [rail, setRail] = useState(() =>
-    initialRail(
-      (region) =>
-        sections
-          .filter((x) => x.region === region)
-          .flatMap((x) => x.bones.flatMap((b) => b.variableIds))
-          .filter((id) => state.fields[id].value !== null).length,
+    fromInventory(
+      regionsIn,
+      initialRail(
+        (region) =>
+          sections
+            .filter((x) => x.region === region)
+            .flatMap((x) => x.bones.flatMap((b) => b.variableIds))
+            .filter((id) => state.fields[id].value !== null).length,
+      ),
     ),
   )
 
