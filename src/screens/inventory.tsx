@@ -6,7 +6,8 @@ import { Homunculus } from "@/components/mosaic/homunculus"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { loadConfig, saveConfig } from "@/config/test-config"
-import { getCase, setCase, updateCase, useCase } from "@/case/case-store"
+import { getCase, setCase, setOpenWorkup, updateCase, useCase } from "@/case/case-store"
+import { saveOwnCase } from "@/case/cases"
 import { REGIONS } from "@/data/chrome"
 import { fieldIds, sections } from "@/domain/workup"
 import { cn } from "@/lib/utils"
@@ -70,6 +71,12 @@ export function Inventory() {
   const start = () => {
     if (!firstSection) return
     setCase({ ...getCase()!, regions: ticked })
+    saveOwnCase(getCase()!)
+    setOpenWorkup({
+      label: setup.label,
+      regions: ticked,
+      saveStatus: setup.storage === "server" ? `Saved in MOSAIC · ${savedAt}` : "Not saved to a file yet · only in this browser",
+    })
     // A fresh Workup that opens on the first ticked section.
     saveConfig({ ...loadConfig(), seed: "fresh", start: firstSection.id })
     window.location.hash = "#/workup"
@@ -183,7 +190,7 @@ export function Inventory() {
       <SetupFooter
         caseLabel={setup.label}
         onRename={() => (window.location.hash = "#/new-case")}
-        saveStatus={setup.storage === "server" ? `Saved to your account · ${savedAt}` : `Saved on this device · ${savedAt}`}
+        saveStatus={setup.storage === "server" ? `Saved in MOSAIC · ${savedAt}` : "Not saved to a file yet · only in this browser"}
         showDownload
         primary={
           <Button size="sm" className="text-xs" disabled={!firstSection} onClick={start}>

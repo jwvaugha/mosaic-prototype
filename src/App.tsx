@@ -6,6 +6,8 @@ import { KitchenSink } from "@/routes/kitchen-sink"
 import { Parts } from "@/routes/parts"
 import { Results } from "@/routes/results"
 import { ResultsOptions } from "@/routes/results-options"
+import { CasePage } from "@/screens/case-page"
+import { ArchivedCases, Dashboard } from "@/screens/dashboard"
 import { Inventory } from "@/screens/inventory"
 import { NewCase } from "@/screens/new-case"
 
@@ -17,6 +19,9 @@ export default function App() {
   if (route === "/guide") return <Guide />
   if (route === "/results-options") return <ResultsOptions />
   if (route === "/results") return <Results />
+  if (route === "/dashboard") return <Dashboard />
+  if (route === "/archived") return <ArchivedCases />
+  if (route.startsWith("/case/")) return <CasePage id={route.slice("/case/".length)} />
   if (route === "/new-case") return <NewCase />
   if (route === "/inventory") return <Inventory />
   // A case set up in New case → Inventory. "#/" stays the demo Workup that

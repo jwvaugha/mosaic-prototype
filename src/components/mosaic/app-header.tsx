@@ -25,7 +25,9 @@ export function AppHeader({ onShowIntro }: { onShowIntro?: () => void }) {
       <span className="text-lg leading-none font-semibold tracking-wide text-primary">MOSAIC</span>
       <nav className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="h-5 w-px bg-border" />
-        <span>Dashboard</span>
+        <a href="#/dashboard" tabIndex={-1} className="rounded-sm hover:text-foreground hover:underline">
+          Dashboard
+        </a>
         <span className="h-5 w-px bg-border" />
         <DropdownMenu>
           <DropdownMenuTrigger
@@ -62,7 +64,15 @@ export function AppHeader({ onShowIntro }: { onShowIntro?: () => void }) {
   )
 }
 
-export function WorkupFooter({ onAnalyze, caseLabel = "MSUFAL016-26" }: { onAnalyze: () => void; caseLabel?: string }) {
+export function WorkupFooter({
+  onAnalyze,
+  caseLabel = "MSUFAL016-26",
+  saveStatus = "Saved on this device · 10:42",
+}: {
+  onAnalyze: () => void
+  caseLabel?: string
+  saveStatus?: string
+}) {
   return (
     <footer className="z-20 flex h-14 shrink-0 items-center gap-3 border-t bg-background px-4 whitespace-nowrap lg:gap-5 lg:px-6">
       <span className="flex min-w-0 items-center gap-1.5">
@@ -79,10 +89,10 @@ export function WorkupFooter({ onAnalyze, caseLabel = "MSUFAL016-26" }: { onAnal
         <TooltipTrigger asChild>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <HardDrive className="size-3.5" />
-            <span className="hidden md:inline">Saved on this device · 10:42</span>
+            <span className="hidden md:inline">{saveStatus}</span>
           </span>
         </TooltipTrigger>
-        <TooltipContent className="md:hidden">Saved on this device · 10:42</TooltipContent>
+        <TooltipContent className="md:hidden">{saveStatus}</TooltipContent>
       </Tooltip>
       <Button variant="outline" size="sm" tabIndex={-1} className="text-xs" aria-label="Download progress">
         <Download />

@@ -9,7 +9,7 @@ test("Design updates: newest first, keys stay in view, notes survive leaving and
   // Newest first.
   const dates = await page.locator("article time").evaluateAll((els) => els.map((e) => e.getAttribute("datetime")!))
   expect(dates).toEqual([...dates].sort().reverse())
-  await expect(page.locator("article").first().getByText("Latest")).toBeVisible()
+  await expect(page.locator("article").first().getByText("Latest", { exact: true })).toBeVisible()
 
   // The keys column stays on screen while the updates scroll.
   await page.mouse.wheel(0, 1500)

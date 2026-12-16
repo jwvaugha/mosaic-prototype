@@ -50,11 +50,12 @@ const UPDATES: Update[] = [
   {
     id: "2026-12-16-new-case",
     date: "2026-12-16",
-    title: "Starting a case: New case and Inventory",
+    title: "Before data entry: the dashboard, New case and Inventory",
     intro: (
       <>
-        The two steps before data entry are now in the prototype, so you can go from naming a case to scoring it. Data
-        entry itself works as before.
+        The screens before data entry are now in the prototype. You can start from the dashboard, name a case, tick
+        its Regions and go on to scoring. Data entry itself works as before. The cases on the dashboard are made up,
+        and nothing you do here is stored or sent.
       </>
     ),
     notes: true,
@@ -94,6 +95,41 @@ const UPDATES: Update[] = [
           </>
         ),
         how: <>After New case, untick a Region or two, then Start data entry.</>,
+      },
+      {
+        title: <>A dashboard of your cases</>,
+        body: (
+          <>
+            Dashboard in the header now opens a list of cases, one card each, newest first. Each card shows where the
+            case is kept (Saved in MOSAIC, Saved as a file, or Not saved to a file yet), its latest version with its
+            Regions and Observation counts, and its earlier versions if you open them. A case kept in your own file
+            explains, before opening, that its data comes from the file. A case you start appears here too.
+          </>
+        ),
+        goTo: { label: "Open the dashboard", href: "?dim=0#/dashboard" },
+      },
+      {
+        title: <>Each case has a history page</>,
+        body: (
+          <>
+            Case history opens the case page: every version with its date, counts, what was added, changed or removed
+            since the version before, and its change notes. For a case kept as a file, the notes stay in your file and
+            the page says so.
+          </>
+        ),
+        how: <>On the dashboard, click Case history on any card.</>,
+      },
+      {
+        title: <>Archive rather than delete</>,
+        body: (
+          <>
+            A case's ⋯ menu offers Archive, which moves it out of the main list without deleting anything. You can
+            undo it straight away, or bring it back from Archived cases. Deleting is still possible, from the ⋯ menus
+            on the case page. A deleted version leaves a line in the history saying when it was deleted, so the
+            record stays complete.
+          </>
+        ),
+        how: <>Archive a case from its ⋯ menu, then open Show archived cases under the list.</>,
       },
     ],
   },

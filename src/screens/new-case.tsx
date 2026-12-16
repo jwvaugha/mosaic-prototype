@@ -43,6 +43,7 @@ export function NewCase() {
     if (labelMissing) return labelRef.current?.focus()
     if (analystMissing) return analystRef.current?.focus()
     setCase({
+      id: existing?.id ?? `own-${Date.now()}`,
       label: label.trim(),
       autoLabel: auto,
       analyst: analyst.trim(),

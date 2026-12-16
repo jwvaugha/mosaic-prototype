@@ -26,6 +26,8 @@ export const STORAGE_MODES: Record<StorageMode, { name: string; line: string; de
 export const DEFAULT_STORAGE: StorageMode = "dpaa-safe"
 
 export type CaseSetup = {
+  // Set at Continue on New case; the dashboard lists the case under it.
+  id?: string
   label: string
   // True while the label is still MOSAIC's own (CASE-01: auto by default,
   // the user can type their own, e.g. the lab's case number).
@@ -83,4 +85,37 @@ function subscribe(l: () => void) {
 
 export function useCase() {
   return useSyncExternalStore(subscribe, getCase)
+}
+
+// The Workup open in data entry (#/workup): the new case from Inventory, or a
+// dashboard case opened with Resume editing. Kept apart from the setup, so
+// opening a dashboard case doesn't overwrite the case you set up.
+export type OpenWorkup = {
+  label: string
+  regions: string[]
+  // Footer save status.
+  saveStatus: string
+}
+
+const OPEN_KEY = "mosaic-proto:open-workup"
+let open: OpenWorkup | null = (() => {
+  try {
+    return JSON.parse(sessionStorage.getItem(OPEN_KEY) ?? "null") as OpenWorkup | null
+  } catch {
+    return null
+  }
+})()
+
+export function setOpenWorkup(next: OpenWorkup) {
+  open = next
+  try {
+    sessionStorage.setItem(OPEN_KEY, JSON.stringify(next))
+  } catch {
+    // ignore
+  }
+  listeners.forEach((l) => l())
+}
+
+export function useOpenWorkup() {
+  return useSyncExternalStore(subscribe, () => open)
 }
